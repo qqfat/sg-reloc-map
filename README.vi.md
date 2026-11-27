@@ -12,6 +12,8 @@ Toàn bộ công cụ chỉ là một tệp `index.html`. Mọi tính toán ch�
 2. **Điểm dời thành đề xuất** liệt kê điểm bao được nhiều mục tiêu nhất, kèm các điểm thay thế bao được bằng số đó. Nếu mục tiêu quá phân tán, trang sẽ xếp thêm lần dời thứ 2, thứ 3.
 3. **Thử điểm**: di chuột trên bản đồ để xem tầm đánh nếu dời thành đến đó.
 4. Có thể điền **Vị trí thành chính hiện tại** — mục tiêu đã trong tầm sẽ không cần dời thành.
+5. **Tìm ô tài nguyên**: bấm vào một cấp trong chú thích ở góc dưới bên trái (ví dụ 10). Bản đồ sẽ khoanh tròn mọi ô tài nguyên cấp đó và liệt kê những ô gần thành chính nhất — bấm vào để đến đó.
+6. Thành trì và cửa ải được ghi tên và cấp (ví dụ "Ung Huyện Lv2"), kèm hai công thành đại doanh ngay phía trên và phía dưới mỗi thành.
 
 Ngôn ngữ tự chọn theo trình duyệt. Có thể đổi ở góc trên bên phải, hoặc thêm `?lang=zh-Hant`, `?lang=zh-Hans`, `?lang=en`, `?lang=vi` vào cuối địa chỉ.
 
@@ -19,5 +21,6 @@ Ngôn ngữ tự chọn theo trình duyệt. Có thể đổi ở góc trên bê
 
 - Trại sơn tặc, thành của người chơi khác và đất thuộc nước nào là trạng thái trực tiếp của máy chủ, trang này không thấy được. Nếu điểm đầu tiên bị chắn, hãy dùng điểm thay thế.
 - Ô chính xác thành chính đáp xuống chỉ biết khi vào chế độ dời thành, nên điểm đề xuất luôn chừa 3 ô sai số.
+- Vị trí công thành đại doanh được suy ra từ bản đồ (mỗi thành có một ô lớn trống ngay phía trên và phía dưới), không phải dữ liệu trực tiếp của trò chơi.
 
 Công cụ không chính thức do người chơi tự làm, không liên quan đến nhà phát hành.
