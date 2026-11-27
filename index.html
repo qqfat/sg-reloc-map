@@ -645,6 +645,13 @@ function areaLogicOrigin(ax, ay) { return [ax * AREA, ay * AREA - ((ax & 1) ? AR
 function areaCenter(ax, ay) { const [x, y] = areaLogicOrigin(ax, ay); return [x + 2, y + 2]; }
 function areaOrigin(ax, ay) { return [ax * AREA, ay * AREA]; }
 function displayArea(lx, ly) { return [Math.floor(lx / AREA), Math.floor(ly / AREA)]; }
+// 遊戲座標的「點」（目標、主城、遷城點、地標）要畫在它那個大格的方格裡：
+// 遊戲座標裡奇數欄的大格往上錯開半格，方格不錯開，所以奇數欄的點往下移 3 格（l2d），
+// 滑鼠在畫面上的位置反過來換回遊戲座標（d2l）。沒換時奇數欄的東西會偏到方格右下角
+function l2d(lx, ly) { return [lx, ly + ((Math.floor(lx / AREA) & 1) ? AREA / 2 : 0)]; }
+function d2l(x, y) { return [x, y - ((Math.floor(x / AREA) & 1) ? AREA / 2 : 0)]; }
+function gameToScreen(lx, ly) { const [x, y] = l2d(lx + 0.5, ly + 0.5); return toScreen(x, y); }
+function centerOnGame(lx, ly, scale) { const [x, y] = l2d(lx + 0.5, ly + 0.5); centerOn(x, y, scale); }
 function inMap(ax, ay) { return ax >= 0 && ay >= 0 && ax < S.W && ay < S.H; }
 function resAt(ax, ay) { return inMap(ax, ay) ? S.res[ay * S.W + ax] : 0; }
 function canLand(ax, ay) {
@@ -823,7 +830,7 @@ function renderSide() {
     row.addEventListener('mouseleave', () => { S.hoverTarget = -1; draw(); });
     row.addEventListener('click', (e) => {
       if (e.target.closest('.x')) { removeTarget(i); return; }
-      centerOn(p[0] + 0.5, p[1] + 0.5, Math.max(S.view.scale, 3));
+      centerOnGame(p[0], p[1], Math.max(S.view.scale, 3));
     });
     box.appendChild(row);
   });
@@ -934,7 +941,8 @@ function zoomAt(sx, sy, factor) {
 }
 function fitPoints(pts, pad) {
   let u0 = Infinity, u1 = -Infinity, w0 = Infinity, w1 = -Infinity;
-  for (const [x, y] of pts) {            // 在畫面座標系裡框（scale = 1 時的畫面座標）
+  for (const [gx, gy] of pts) {          // 在畫面座標系裡框（scale = 1 時的畫面座標）
+    const [x, y] = l2d(gx, gy);
     const u = x * ISO.xx + y * ISO.yx, w = x * ISO.xy + y * ISO.yy;
     u0 = Math.min(u0, u); u1 = Math.max(u1, u);
     w0 = Math.min(w0, w); w1 = Math.max(w1, w);
@@ -1007,7 +1015,7 @@ function haloText(s, x, y, color) {
 }
 
 // 滑鼠停在「試落點」時跟著游標跑的預覽圓
-function hoverCell() { return S.hover ? [Math.floor(S.hover[0]), Math.floor(S.hover[1])] : null; }
+function hoverCell() { if (!S.hover) return null; const [x, y] = d2l(S.hover[0], S.hover[1]); return [Math.floor(x), Math.floor(y)]; }
 function ghostCenter() { return S.tool === 'spot' ? hoverCell() : null; }
 function sameSpot(c) { return S.spot && c[0] === S.spot[0] && c[1] === S.spot[1]; }
 
@@ -1034,7 +1042,8 @@ function draw() {
     if (focus) {                       // 圈內再貼一次原色
       resetT(); applyIso();
       ctx.save();
-      ctx.beginPath(); ctx.arc(focus[0] + 0.5, focus[1] + 0.5, S.R, 0, Math.PI * 2); ctx.clip();
+      const fc = l2d(focus[0] + 0.5, focus[1] + 0.5);
+      ctx.beginPath(); ctx.arc(fc[0], fc[1], S.R, 0, Math.PI * 2); ctx.clip();
       ctx.transform(AREA, 0, 0, AREA / 2, 0, -AREA / 2);
       ctx.globalAlpha = 1;
       ctx.drawImage(S.overview, 0, 0);
@@ -1090,7 +1099,7 @@ function draw() {
   for (const lm of S.landmarks) {
     const [x, y, type, level, dock, born] = lm;
     if (x < lx0 - 20 || x > lx1 + 20 || y < ly0 - 20 || y > ly1 + 20) continue;
-    const [sx, sy] = toScreen(x + 0.5, y + 0.5);
+    const [sx, sy] = gameToScreen(x, y);
     const r = dock ? Math.max(3.5, Math.min(8, sc * 1.4)) : Math.max(2.5, Math.min(7, sc * 1.1));
     ctx.beginPath();
     ctx.moveTo(sx, sy - r); ctx.lineTo(sx + r, sy); ctx.lineTo(sx, sy + r); ctx.lineTo(sx - r, sy); ctx.closePath();
@@ -1101,11 +1110,10 @@ function draw() {
       ctx.font = '11px system-ui, sans-serif';
       haloText(lmLabel(lm), sx, sy + r + 2, dock ? '#1e40af' : CSSV.ink);
     }
-    // 攻城大營：城池正上方、正下方兩個空的大格，畫在遊戲座標上（大格中央那格）
+    // 攻城大營：城池正上方、正下方兩個空的大格，畫在那個大格的方格中央
     if (sc >= 1.2) {
       for (const [ax, ay] of lm[7] || []) {
-        const c = areaCenter(ax, ay);
-        const [cx, cy] = toScreen(c[0] + 0.5, c[1] + 0.5);
+        const [cx, cy] = toScreen(ax * AREA + AREA / 2, ay * AREA + AREA / 2);
         const q = Math.max(3, Math.min(7, sc * 1.1));
         ctx.beginPath();
         ctx.moveTo(cx, cy - q); ctx.lineTo(cx + q, cy + q * 0.8); ctx.lineTo(cx - q, cy + q * 0.8); ctx.closePath();
@@ -1139,7 +1147,7 @@ function draw() {
   // ---- 滑鼠所在的大格與那一格
   const hc = hoverCell();
   if (hc && sc >= 1.5) {
-    const [ax, ay] = displayArea(hc[0], hc[1]);
+    const [ax, ay] = logicToArea(hc[0], hc[1]);
     const [x0, y0] = areaOrigin(ax, ay);
     applyIso(); ctx.beginPath(); ctx.rect(x0, y0, AREA, AREA); resetT();
     ctx.strokeStyle = hexA(CSSV.ink.startsWith('#') ? CSSV.ink : '#26231f', 0.55); ctx.lineWidth = 1; ctx.setLineDash([]); ctx.stroke();
@@ -1154,9 +1162,10 @@ function draw() {
 
   // ---- 「標目標」的游標指標：放下去會落在哪一格
   if (S.tool === 'target' && hc && S.hoverHit < 0) {
-    const [x, y] = toScreen(hc[0] + 0.5, hc[1] + 0.5);
+    const [x, y] = gameToScreen(hc[0], hc[1]);
+    const hd = l2d(hc[0], hc[1]);
     if (sc >= 3) {                     // 放大時框出那一格
-      applyIso(); ctx.beginPath(); ctx.rect(hc[0], hc[1], 1, 1); resetT();
+      applyIso(); ctx.beginPath(); ctx.rect(hd[0], hd[1], 1, 1); resetT();
       ctx.fillStyle = hexA(CSSV.target, 0.25); ctx.fill();
       ctx.strokeStyle = CSSV.target; ctx.lineWidth = 1.5; ctx.stroke();
     } else {                           // 縮小時畫十字準星
@@ -1172,19 +1181,20 @@ function draw() {
 }
 
 function circle(c, color, o) {
-  applyIso(); ctx.beginPath(); ctx.arc(c[0] + 0.5, c[1] + 0.5, S.R, 0, Math.PI * 2); resetT();
+  const cc = l2d(c[0] + 0.5, c[1] + 0.5);
+  applyIso(); ctx.beginPath(); ctx.arc(cc[0], cc[1], S.R, 0, Math.PI * 2); resetT();
   const a = o.alpha == null ? 1 : o.alpha;
   if (o.fill) { ctx.fillStyle = hexA(color, o.fill); ctx.fill(); }
   ctx.setLineDash(o.dash || []); ctx.lineWidth = o.width; ctx.strokeStyle = hexA(color, 0.9 * a); ctx.stroke();
   if (o.inner) {                       // 扣掉落點誤差後的保守射程
-    applyIso(); ctx.beginPath(); ctx.arc(c[0] + 0.5, c[1] + 0.5, reach(), 0, Math.PI * 2); resetT();
+    applyIso(); ctx.beginPath(); ctx.arc(cc[0], cc[1], reach(), 0, Math.PI * 2); resetT();
     ctx.setLineDash([2, 4]); ctx.lineWidth = 1; ctx.strokeStyle = hexA(color, 0.55); ctx.stroke();
   }
   ctx.setLineDash([]);
 }
 
 function drawCity(c, color, label) {
-  const [x, y] = toScreen(c[0] + 0.5, c[1] + 0.5);
+  const [x, y] = gameToScreen(c[0], c[1]);
   const s = Math.max(7, Math.min(15, S.view.scale * 2));
   ctx.beginPath();
   ctx.moveTo(x - s, y + s * 0.8); ctx.lineTo(x - s, y - s * 0.1); ctx.lineTo(x, y - s * 0.95);
@@ -1197,7 +1207,7 @@ function drawCity(c, color, label) {
 }
 
 function drawPin(p, text, color, hot, removing) {
-  const [x, y] = toScreen(p[0] + 0.5, p[1] + 0.5);
+  const [x, y] = gameToScreen(p[0], p[1]);
   const k = hot ? 1.25 : 1;
   ctx.beginPath();
   ctx.moveTo(x, y);
@@ -1213,9 +1223,9 @@ function drawPin(p, text, color, hot, removing) {
 // ---------------------------------------------------------------- 滑鼠與觸控
 // 游標底下是不是已經標過的目標（圖釘頭在座標點上方約 13 像素）
 function hitTarget(lx, ly) {
-  const [sx, sy] = toScreen(lx + 0.5, ly + 0.5);
+  const [sx, sy] = gameToScreen(lx, ly);
   return S.targets.findIndex(p => {
-    const [x, y] = toScreen(p[0] + 0.5, p[1] + 0.5);
+    const [x, y] = gameToScreen(p[0], p[1]);
     return (p[0] === lx && p[1] === ly) || Math.hypot(x - sx, y - 13 - sy) < 12;
   });
 }
@@ -1267,7 +1277,7 @@ function endPointer(e) {
   if (pinch) { if (pointers.size < 2) pinch = null; drag = null; return; }
   if (drag && !drag.moved && e.type === 'pointerup') {
     const rect = canvas.getBoundingClientRect();
-    const [lx, ly] = toLogic(e.clientX - rect.left, e.clientY - rect.top);
+    const [lx, ly] = d2l(...toLogic(e.clientX - rect.left, e.clientY - rect.top));
     applyClick(Math.floor(lx), Math.floor(ly));
   }
   drag = null;
@@ -1297,8 +1307,8 @@ function showTip(sx, sy) {
   const tip = $('tip');
   const [lx, ly] = hoverCell();
   const a = areaInfo([lx, ly]);
-  // 地塊資訊對應游標底下畫出來的那個方格（同規劃介面）；能不能落城照遊戲邏輯算（a.land）
-  const [dax, day] = displayArea(lx, ly);
+  // 地塊資訊對應游標底下畫出來的那個方格：hoverCell 已換回遊戲座標，它的邏輯大格就是那個方格
+  const [dax, day] = logicToArea(lx, ly);
   const did = resAt(dax, day);
   const dcfg = did ? S.grid[did] : null;
   const lines = [`<b>${lx}, ${ly}</b>`];
@@ -1477,7 +1487,7 @@ function submitTargets() {
   err.hidden = true;
   $('t-in').value = '';
   addTargets(items);
-  if (items.length === 1) centerOn(items[0][0] + 0.5, items[0][1] + 0.5, Math.max(S.view.scale, 2)); else fitView();
+  if (items.length === 1) centerOnGame(items[0][0], items[0][1], Math.max(S.view.scale, 2)); else fitView();
 }
 $('t-add').addEventListener('click', submitTargets);
 $('t-in').addEventListener('keydown', (e) => { if (e.key === 'Enter') submitTargets(); });
