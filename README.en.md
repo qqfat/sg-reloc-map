@@ -12,7 +12,7 @@ The whole tool is a single `index.html`. Everything runs in your browser — it 
 2. **Suggested relocation** lists the spot that covers the most targets, plus alternatives that cover just as many. If targets are too spread out, a 2nd and 3rd relocation are planned.
 3. **Try spot**: move the cursor over the map to see the range if you relocate there.
 4. Optionally fill in **Current main city** — targets already in range won't need a relocation.
-5. **Find resource tiles**: click a level in the legend at the bottom left (for example 10). Every tile of that level is circled on the map, and the closest ones to your city are listed — click one to jump there.
+5. **Find resource tiles**: click a level in the legend at the bottom left (for example 10). Every tile of that level is circled on the map, and the closest ones to your city are listed — click one to jump there. The row below lets you pick a type too (Farm, Lumber, Quarry): click 6 and Quarry to mark only Lv6 quarries, or click just a type to mark it at every level.
 6. Cities and passes are labeled with their name and level (for example "Yongxian Lv2"), along with the two siege camps directly above and below each city.
 
 The language follows your browser. Switch it at the top right, or add `?lang=zh-Hant`, `?lang=zh-Hans`, `?lang=en` or `?lang=vi` to the URL.

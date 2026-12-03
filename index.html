@@ -162,6 +162,11 @@ details li { margin-top: 3px; }
 #legend .lv div:hover { outline: 1px solid var(--ink); }
 #legend .lv div.off { opacity: .28; }
 #legend .lv div.on { outline: 2px solid var(--hl); outline-offset: 1px; }
+#legend .rt { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0 0 4px; }
+#legend .rt div { padding: 0 7px; height: 16px; line-height: 15px; border: 1px solid var(--line); border-radius: 8px; font-size: 11px; cursor: pointer; user-select: none; }
+#legend .rt div:hover { border-color: var(--ink); }
+#legend .rt div.off { opacity: .4; }
+#legend .rt div.on { border-color: var(--hl); background: var(--hl); color: var(--hl-ink); }
 #legend .m { color: var(--muted); }
 #hl-box { max-width: 262px; margin: -1px 0 5px; line-height: 1.5; }
 #hl-box a { color: var(--accent); margin-left: 6px; }
@@ -219,6 +224,7 @@ details li { margin-top: 3px; }
   <div id="legend" class="overlay">
     <div><span data-i18n="legendLv"></span> <span class="m" data-i18n="legendHlHint"></span></div>
     <div class="lv" id="lvscale"></div>
+    <div class="rt" id="rtscale"><span class="m" data-i18n="legendType"></span></div>
     <div id="hl-box" hidden></div>
     <div class="row"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 1L13 7L7 13L1 7z" fill="#57534e"/></svg><span data-i18n="legendLm"></span>
       <svg width="14" height="14" viewBox="0 0 14 14" style="margin-left:6px"><path d="M7 2L13 12H1z" fill="#7c2d12"/></svg><span id="lg-camp"></span></div>
@@ -352,10 +358,11 @@ const I18N = {
     res: { 1: '農莊', 2: '林場', 3: '石山' }, resChar: { 1: '農', 2: '林', 3: '石' },
     wharf: '渡口', born: '出生城', landmark: '地標 Lv{lv}',
     lmCity: '城池', lmPass: '關隘', lmTitle: '{kind} Lv{lv}：{name}', lmShort: '{name} Lv{lv}', lmBorn: '{name}（{born}）',
-    legendLm: '城池、關隘', legendHlHint: '· 點等級可標示', hlTitle: '點一下標示 Lv{lv}，可複選',
+    legendLm: '城池、關隘', legendHlHint: '· 點等級、類型可標示', hlTitle: '點一下標示 Lv{lv}，可複選',
+    legendType: '類型', hlTypeTitle: '點一下標示{res}，可複選，可跟等級一起選',
     hlSum: '標示 {lv}：共 <b>{n}</b> 格', hlInCity: '，目前主城射程內 <b>{n}</b> 格',
     hlNear: '離{ref}最近（點一下移過去）：', hlRefCity: '目前主城', hlRefSpot: '遷城點', hlRefView: '畫面中心',
-    hlNone: '這張地圖沒有這個等級的資源點', hlDist: '{d}格', hlDistTitle: 'Lv{lv}，距離約 {d} 格',
+    hlNone: '這張地圖沒有符合的資源點', hlDist: '{d}格', hlDistTitle: 'Lv{lv} {res}，距離約 {d} 格',
     mCity: '目前主城', mNth: '第 {k} 次', mSugg: '建議', mNthReloc: '第 {k} 次遷城', mBest: '建議遷城點', mSpot: '試落點', mGhost: '遷到 {xy}',
     tipCanLand: '這個大格可以落城', tipNoLand: '這個大格落不了城',
     tipHere: '遷到這裡：穩 {n} 個{e}，共 {t} 個', tipHereEdge: '、看落點 {e} 個',
@@ -410,10 +417,11 @@ const I18N = {
     res: { 1: '农庄', 2: '林场', 3: '石山' }, resChar: { 1: '农', 2: '林', 3: '石' },
     wharf: '渡口', born: '出生城', landmark: '地标 Lv{lv}',
     lmCity: '城池', lmPass: '关隘', lmTitle: '{kind} Lv{lv}：{name}', lmShort: '{name} Lv{lv}', lmBorn: '{name}（{born}）',
-    legendLm: '城池、关隘', legendHlHint: '· 点等级可标示', hlTitle: '点一下标示 Lv{lv}，可多选',
+    legendLm: '城池、关隘', legendHlHint: '· 点等级、类型可标示', hlTitle: '点一下标示 Lv{lv}，可多选',
+    legendType: '类型', hlTypeTitle: '点一下标示{res}，可多选，可和等级一起选',
     hlSum: '标示 {lv}：共 <b>{n}</b> 格', hlInCity: '，当前主城射程内 <b>{n}</b> 格',
     hlNear: '离{ref}最近（点一下移过去）：', hlRefCity: '当前主城', hlRefSpot: '迁城点', hlRefView: '画面中心',
-    hlNone: '这张地图没有这个等级的资源点', hlDist: '{d}格', hlDistTitle: 'Lv{lv}，距离约 {d} 格',
+    hlNone: '这张地图没有符合的资源点', hlDist: '{d}格', hlDistTitle: 'Lv{lv} {res}，距离约 {d} 格',
     mCity: '当前主城', mNth: '第 {k} 次', mSugg: '建议', mNthReloc: '第 {k} 次迁城', mBest: '建议迁城点', mSpot: '试落点', mGhost: '迁到 {xy}',
     tipCanLand: '这个大格可以落城', tipNoLand: '这个大格落不了城',
     tipHere: '迁到这里：稳 {n} 个{e}，共 {t} 个', tipHereEdge: '、看落点 {e} 个',
@@ -468,10 +476,11 @@ const I18N = {
     res: { 1: 'Farm', 2: 'Lumber', 3: 'Quarry' }, resChar: { 1: 'F', 2: 'L', 3: 'Q' },
     wharf: 'Ferry', born: 'Capital', landmark: 'Landmark Lv{lv}',
     lmCity: 'City', lmPass: 'Pass', lmTitle: '{kind} Lv{lv}: {name}', lmShort: '{name} Lv{lv}', lmBorn: '{name} ({born})',
-    legendLm: 'Cities & passes', legendHlHint: '· click a level to highlight', hlTitle: 'Click to highlight Lv{lv} (pick several if you like)',
+    legendLm: 'Cities & passes', legendHlHint: '· click a level or type to highlight', hlTitle: 'Click to highlight Lv{lv} (pick several if you like)',
+    legendType: 'Type', hlTypeTitle: 'Click to highlight {res} (pick several, or combine with levels)',
     hlSum: 'Highlighting {lv}: <b>{n}</b> tiles', hlInCity: ', <b>{n}</b> in range of your current city',
     hlNear: 'Closest to the {ref} (click to go there):', hlRefCity: 'current city', hlRefSpot: 'relocation spot', hlRefView: 'map center',
-    hlNone: 'No resource tiles of this level on the map', hlDist: '{d} tiles', hlDistTitle: 'Lv{lv}, about {d} tiles away',
+    hlNone: 'No matching resource tiles on the map', hlDist: '{d} tiles', hlDistTitle: 'Lv{lv} {res}, about {d} tiles away',
     mCity: 'Current city', mNth: '#{k}', mSugg: 'Suggested', mNthReloc: 'Relocation #{k}', mBest: 'Best spot', mSpot: 'Trial spot', mGhost: 'Relocate to {xy}',
     tipCanLand: 'You can land in this block', tipNoLand: 'The city can’t land in this block',
     tipHere: 'Relocate here: {n} safe{e} of {t}', tipHereEdge: ', {e} depends',
@@ -526,10 +535,11 @@ const I18N = {
     res: { 1: 'Nông trại', 2: 'Lâm trường', 3: 'Mỏ đá' }, resChar: { 1: 'N', 2: 'L', 3: 'Đ' },
     wharf: 'Bến đò', born: 'Thành khởi đầu', landmark: 'Địa danh Lv{lv}',
     lmCity: 'Thành trì', lmPass: 'Cửa ải', lmTitle: '{kind} Lv{lv}: {name}', lmShort: '{name} Lv{lv}', lmBorn: '{name} ({born})',
-    legendLm: 'Thành trì, cửa ải', legendHlHint: '· bấm vào cấp để đánh dấu', hlTitle: 'Bấm để đánh dấu Lv{lv} (chọn được nhiều cấp)',
+    legendLm: 'Thành trì, cửa ải', legendHlHint: '· bấm vào cấp hoặc loại để đánh dấu', hlTitle: 'Bấm để đánh dấu Lv{lv} (chọn được nhiều cấp)',
+    legendType: 'Loại', hlTypeTitle: 'Bấm để đánh dấu {res} (chọn được nhiều loại, kết hợp được với cấp)',
     hlSum: 'Đánh dấu {lv}: <b>{n}</b> ô', hlInCity: ', <b>{n}</b> ô trong tầm thành hiện tại',
     hlNear: 'Gần {ref} nhất (bấm để đến):', hlRefCity: 'thành hiện tại', hlRefSpot: 'điểm dời thành', hlRefView: 'giữa màn hình',
-    hlNone: 'Bản đồ không có ô tài nguyên cấp này', hlDist: '{d} ô', hlDistTitle: 'Lv{lv}, cách khoảng {d} ô',
+    hlNone: 'Bản đồ không có ô tài nguyên phù hợp', hlDist: '{d} ô', hlDistTitle: 'Lv{lv} {res}, cách khoảng {d} ô',
     mCity: 'Thành hiện tại', mNth: 'Lần {k}', mSugg: 'Đề xuất', mNthReloc: 'Lần dời {k}', mBest: 'Điểm tốt nhất', mSpot: 'Điểm thử', mGhost: 'Dời đến {xy}',
     tipCanLand: 'Ô lớn này đặt thành được', tipNoLand: 'Ô lớn này không đặt thành được',
     tipHere: 'Dời đến đây: {n} chắc chắn{e} trên {t}', tipHereEdge: ', {e} tùy điểm',
@@ -619,6 +629,7 @@ const S = {
   result: null, pick: 0,
   overview: null, overviewKey: '',
   hl: new Set(), hlCache: null, hlFocus: null,   // 圖例上點選要標示的等級
+  hlType: new Set(),                             // 圖例上點選要標示的資源類型（1 農莊、2 林場、3 石山），跟等級取交集
   campAt: new Map(), campName: {},
 };
 const $ = (id) => document.getElementById(id);
@@ -974,8 +985,8 @@ function resize() {
 }
 
 function buildOverview() {
-  // 每個大格畫成 1x2 像素（奇數欄往上位移 1 像素 = 半格），縮小時直接貼這張。標示等級時其他等級壓淡
-  const key = [...S.hl].join(',');
+  // 每個大格畫成 1x2 像素（奇數欄往上位移 1 像素 = 半格），縮小時直接貼這張。標示等級、類型時其他的壓淡
+  const key = hlKey();
   if (S.overview && S.overviewKey === key) return;
   const c = document.createElement('canvas');
   c.width = S.W; c.height = S.H * 2 + 1;
@@ -989,7 +1000,7 @@ function buildOverview() {
       const cfg = S.grid[id];
       const lv = cfg ? cfg[0] : 1;
       const col = rgb[Math.max(0, Math.min(rgb.length - 1, lv - 1))];
-      const alpha = S.hl.size && !S.hl.has(lv) ? 30 : 255;
+      const alpha = hlActive() && !hlMatch(lv, cfg && cfg[1]) ? 30 : 255;
       const y0 = ay * 2 + 1;                         // 跟大地圖一樣不錯開
       for (let dy = 0; dy < 2; dy++) {
         const i = ((y0 + dy) * c.width + ax) * 4;
@@ -1037,7 +1048,7 @@ function draw() {
     applyIso();
     ctx.transform(AREA, 0, 0, AREA / 2, 0, -AREA / 2);
     ctx.imageSmoothingEnabled = false;
-    ctx.globalAlpha = focus ? 0.45 : (S.hl.size ? 1 : 0.8);
+    ctx.globalAlpha = focus ? 0.45 : (hlActive() ? 1 : 0.8);
     ctx.drawImage(S.overview, 0, 0);
     if (focus) {                       // 圈內再貼一次原色
       resetT(); applyIso();
@@ -1072,7 +1083,7 @@ function draw() {
         const lc = areaCenter(ax, ay);
         const inside = !focus || gd(focus, [lc[0] + 0.5, lc[1] + 0.5]) <= S.R;
         ctx.globalAlpha = inside ? (focus ? 1 : 0.85) : 0.3;
-        if (S.hl.size && !S.hl.has(lv)) ctx.globalAlpha = 0.1;
+        if (hlActive() && !hlMatch(lv, cfg && cfg[1])) ctx.globalAlpha = 0.1;
         ctx.fillStyle = lvColor(lv);
         ctx.fillRect(x0 + g, y0 + g, AREA - 2 * g, AREA - 2 * g);
         if (sc >= 6 && cfg) labels.push([x0 + AREA / 2, y0 + AREA / 2, cfg, lv, ctx.globalAlpha]);
@@ -1361,16 +1372,21 @@ function campName() { return S.campName[LANG] || S.campName['zh-Hant'] || ''; }
 
 // ---------------------------------------------------------------- 標示指定等級
 // 點圖例的等級色塊：地圖只亮出那些等級、每格圈起來（縮到很小也找得到），列出最近的幾格
+// 等級和類型各自沒選就不限，兩個都選時取交集（例如 Lv5～6 的石山）
+function hlActive() { return S.hl.size > 0 || S.hlType.size > 0; }
+function hlMatch(lv, type) { return (!S.hl.size || S.hl.has(lv)) && (!S.hlType.size || S.hlType.has(type)); }
+function hlKey() { return [...S.hl].sort((a, b) => a - b).join(',') + '|' + [...S.hlType].sort().join(','); }
+
 function hlAreas() {
-  const key = [...S.hl].join(',');
+  const key = hlKey();
   if (S.hlCache && S.hlCache.key === key) return S.hlCache.list;
   const list = [];
-  if (S.hl.size) {
+  if (hlActive()) {
     for (let ay = 0; ay < S.H; ay++) {
       for (let ax = 0; ax < S.W; ax++) {
         const id = S.res[ay * S.W + ax];
         const cfg = id ? S.grid[id] : null;
-        if (cfg && S.hl.has(cfg[0])) list.push([ax, ay, cfg[0]]);
+        if (cfg && hlMatch(cfg[0], cfg[1])) list.push([ax, ay, cfg[0], cfg[1]]);
       }
     }
   }
@@ -1379,7 +1395,7 @@ function hlAreas() {
 }
 
 function drawHighlights(lx0, lx1, ly0, ly1, sc) {
-  if (!S.hl.size) return;
+  if (!hlActive()) return;
   const r = Math.max(4, AREA * sc * 0.72);
   const pts = [];
   for (const [ax, ay] of hlAreas()) {
@@ -1413,12 +1429,30 @@ function renderLvScale() {
     renderHl();
     draw();
   }));
+  // 類型按鈕的字跟著語言換，在 renderHl 裡填
+  for (const k of RES_TYPES) {
+    const d = document.createElement('div');
+    d.dataset.t = k;
+    d.addEventListener('click', () => {
+      if (S.hlType.has(k)) S.hlType.delete(k); else S.hlType.add(k);
+      S.hlFocus = null;
+      saveHl();
+      renderHl();
+      draw();
+    });
+    $('rtscale').appendChild(d);
+  }
 }
+const RES_TYPES = [1, 2, 3];               // Cfg_WorldGrid.ResourceType：1 農莊、2 林場、3 石山
 function saveHl() {
-  try { localStorage.setItem('reloc-hl', JSON.stringify([...S.hl])); } catch (e) { /* 瀏覽器不給存就算了 */ }
+  try {
+    localStorage.setItem('reloc-hl', JSON.stringify([...S.hl]));
+    localStorage.setItem('reloc-hl-type', JSON.stringify([...S.hlType]));
+  } catch (e) { /* 瀏覽器不給存就算了 */ }
 }
 function loadHl() {
   try { for (const lv of JSON.parse(localStorage.getItem('reloc-hl') || '[]')) if (lv >= 1 && lv <= MAX_LV) S.hl.add(+lv); } catch (e) { /* 沒存過 */ }
+  try { for (const k of JSON.parse(localStorage.getItem('reloc-hl-type') || '[]')) if (RES_TYPES.includes(+k)) S.hlType.add(+k); } catch (e) { /* 沒存過 */ }
 }
 
 function renderHl() {
@@ -1428,30 +1462,41 @@ function renderHl() {
     d.classList.toggle('on', S.hl.has(lv));
     d.classList.toggle('off', S.hl.size > 0 && !S.hl.has(lv));
   });
+  const resName = t('res');
+  document.querySelectorAll('#rtscale div').forEach(d => {
+    const k = +d.dataset.t;
+    d.textContent = resName[k];
+    d.title = t('hlTypeTitle', { res: resName[k] });
+    d.classList.toggle('on', S.hlType.has(k));
+    d.classList.toggle('off', S.hlType.size > 0 && !S.hlType.has(k));
+  });
   const box = $('hl-box');
-  if (!S.hl.size || !S.res) { box.hidden = true; return; }
+  if (!hlActive() || !S.res) { box.hidden = true; return; }
   // 由近到遠的基準：目前主城 > 遷城點 > 畫面中心
   const ref = S.city || S.spot || [Math.round(S.view.cx), Math.round(S.view.cy)];
   const refName = S.city ? t('hlRefCity') : (S.spot ? t('hlRefSpot') : t('hlRefView'));
   // 座標用遊戲邏輯的大格中心（資源點一定在中央 2x2 裡），可以直接輸入遊戲的跳轉欄
-  const rows = hlAreas().map(([ax, ay, lv]) => {
+  const rows = hlAreas().map(([ax, ay, lv, k]) => {
     const c = areaCenter(ax, ay);
-    return { ax, ay, lv, c, d: gd(ref, c) };
+    return { ax, ay, lv, k, c, d: gd(ref, c) };
   }).sort((a, b) => a.d - b.d);
   const lvs = [...S.hl].sort((a, b) => a - b);
-  const many = lvs.length > 1;
+  const types = [...S.hlType].sort();
+  // 清單每格前面標等級、類型，只選了一種時就不必標
+  const showLv = lvs.length !== 1, showType = types.length !== 1;
+  const what = [lvs.map(l => 'Lv' + l).join(t('sep')), types.map(k => resName[k]).join(t('sep'))].filter(Boolean).join(' · ');
   const inCity = S.city ? rows.filter(r => r.d <= S.R).length : null;
   box.innerHTML =
-    `<div>${t('hlSum', { lv: lvs.map(l => 'Lv' + l).join(t('sep')), n: rows.length.toLocaleString() })}` +
+    `<div>${t('hlSum', { lv: esc(what), n: rows.length.toLocaleString() })}` +
     (inCity != null ? t('hlInCity', { n: inCity }) : '') + `<a href="#" id="hl-clear">${esc(t('clear'))}</a></div>` +
     (rows.length ? `<div class="m">${esc(t('hlNear', { ref: refName }))}</div><div class="hl-list">` +
-      rows.slice(0, 8).map(r => `<span data-ax="${r.ax}" data-ay="${r.ay}"${S.hlFocus && S.hlFocus[0] === r.ax && S.hlFocus[1] === r.ay ? ' class="cur"' : ''} title="${esc(t('hlDistTitle', { lv: r.lv, d: r.d }))}">` +
-        `${many ? 'Lv' + r.lv + ' ' : ''}${r.c[0]},${r.c[1]} <span class="m">${esc(t('hlDist', { d: r.d }))}</span></span>`).join('') + '</div>'
+      rows.slice(0, 8).map(r => `<span data-ax="${r.ax}" data-ay="${r.ay}"${S.hlFocus && S.hlFocus[0] === r.ax && S.hlFocus[1] === r.ay ? ' class="cur"' : ''} title="${esc(t('hlDistTitle', { lv: r.lv, res: resName[r.k] || '', d: r.d }))}">` +
+        `${showLv ? 'Lv' + r.lv + ' ' : ''}${showType ? esc(resName[r.k] || '') + ' ' : ''}${r.c[0]},${r.c[1]} <span class="m">${esc(t('hlDist', { d: r.d }))}</span></span>`).join('') + '</div>'
       : `<div class="m">${esc(t('hlNone'))}</div>`);
   box.hidden = false;
   $('hl-clear').addEventListener('click', (e) => {
     e.preventDefault();
-    S.hl.clear(); S.hlFocus = null; saveHl(); renderHl(); draw();
+    S.hl.clear(); S.hlType.clear(); S.hlFocus = null; saveHl(); renderHl(); draw();
   });
   box.querySelectorAll('.hl-list > span').forEach(sp => sp.addEventListener('click', () => {
     const ax = +sp.dataset.ax, ay = +sp.dataset.ay;

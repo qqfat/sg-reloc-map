@@ -12,7 +12,7 @@ Toàn bộ công cụ chỉ là một tệp `index.html`. Mọi tính toán ch�
 2. **Điểm dời thành đề xuất** liệt kê điểm bao được nhiều mục tiêu nhất, kèm các điểm thay thế bao được bằng số đó. Nếu mục tiêu quá phân tán, trang sẽ xếp thêm lần dời thứ 2, thứ 3.
 3. **Thử điểm**: di chuột trên bản đồ để xem tầm đánh nếu dời thành đến đó.
 4. Có thể điền **Vị trí thành chính hiện tại** — mục tiêu đã trong tầm sẽ không cần dời thành.
-5. **Tìm ô tài nguyên**: bấm vào một cấp trong chú thích ở góc dưới bên trái (ví dụ 10). Bản đồ sẽ khoanh tròn mọi ô tài nguyên cấp đó và liệt kê những ô gần thành chính nhất — bấm vào để đến đó.
+5. **Tìm ô tài nguyên**: bấm vào một cấp trong chú thích ở góc dưới bên trái (ví dụ 10). Bản đồ sẽ khoanh tròn mọi ô tài nguyên cấp đó và liệt kê những ô gần thành chính nhất — bấm vào để đến đó. Hàng bên dưới cho chọn thêm loại (Nông trại, Lâm trường, Mỏ đá): bấm 6 và Mỏ đá thì chỉ đánh dấu Mỏ đá Lv6; chỉ bấm loại thì đánh dấu loại đó ở mọi cấp.
 6. Thành trì và cửa ải được ghi tên và cấp (ví dụ "Ung Huyện Lv2"), kèm hai công thành đại doanh ngay phía trên và phía dưới mỗi thành.
 
 Ngôn ngữ tự chọn theo trình duyệt. Có thể đổi ở góc trên bên phải, hoặc thêm `?lang=zh-Hant`, `?lang=zh-Hans`, `?lang=en`, `?lang=vi` vào cuối địa chỉ.
